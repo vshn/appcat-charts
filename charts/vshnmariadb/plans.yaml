@@ -20,7 +20,7 @@ plans:
         cpu: 100m
         memory: 128Mi
 
-  xsmall:
+  standard-1:
     resources:
       limits:
         cpu: 1000m
@@ -42,7 +42,7 @@ plans:
         max-allowed-packet=128M
         max-heap-table-size=1M
 
-  small:
+  standard-2:
     resources:
       limits:
         cpu: 1000m
@@ -64,7 +64,7 @@ plans:
         max-allowed-packet=256M
         max-heap-table-size=2M
 
-  medium:
+  standard-4:
     resources:
       limits:
         cpu: 2000m
@@ -86,7 +86,7 @@ plans:
         max-allowed-packet=256M
         max-heap-table-size=2M
 
-  large:
+  standard-8:
     resources:
       limits:
         cpu: 4000m
@@ -108,7 +108,7 @@ plans:
         max-allowed-packet=256M
         max-heap-table-size=2M
 
-  xlarge:
+  standard-24:
     resources:
       limits:
         cpu: 8000m

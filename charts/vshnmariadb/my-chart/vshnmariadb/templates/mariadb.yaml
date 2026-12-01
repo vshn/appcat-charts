@@ -1,0 +1,28 @@
+---
+# Source: vshnmariadb/templates/mariadb.yaml
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: MariaDB
+metadata:
+  name: release-name-vshnmariadb
+  labels:
+    app.kubernetes.io/name: vshnmariadb
+    helm.sh/chart: vshnmariadb-1.0.0
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+spec:
+  rootPasswordSecretKeyRef:
+    key: root-password
+    name: release-name-vshnmariadb
+  image: 
+  startupProbe: 
+    failureThreshold: 120
+  metrics:
+    enabled: true
+    exporter:
+      image: nil
+  tls:
+    enabled: true
+    required: false
+  updateStrategy:
+    autoUpdateDataPlane: false
+

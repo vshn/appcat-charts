@@ -13,8 +13,6 @@ defaults:
 plans:
   dev:
     replicas: 1
-    storage:
-      size: 1Gi
     resources:
       requests:
         cpu: 100m
@@ -27,8 +25,6 @@ plans:
       requests:
         cpu: 250m
         memory: 1500Mi
-    storage:
-      size: 10Gi
     galera:
       providerOptions:
         "repl.max_ws_size": "134217728"
@@ -48,8 +44,6 @@ plans:
       requests:
         cpu: 250m
         memory: 1875Mi
-    storage:
-      size: "20Gi"
     galera:
       providerOptions:
        "repl.max_ws_size": "268435456"
@@ -69,8 +63,6 @@ plans:
       requests:
         cpu: 500m
         memory: 3Gi
-    storage:
-      size: 40Gi
     galera:
       providerOptions:
         "repl.max_ws_size": "536870912"
@@ -90,8 +82,6 @@ plans:
       requests:
         cpu: 1000m
         memory: 6Gi
-    storage:
-      size: 80Gi
     galera:
       providerOptions:
         "repl.max_ws_size": "1073741824"
@@ -111,8 +101,6 @@ plans:
       requests:
         cpu: 2000m
         memory: 18Gi
-    storage:
-      size: 240Gi
     galera:
       providerOptions:
         "repl.max_ws_size": "2147483647"

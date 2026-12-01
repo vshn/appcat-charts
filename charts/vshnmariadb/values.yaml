@@ -3,6 +3,9 @@ rootPasswordSecretKeyRef: ""
 image: ""
 plan: ""
 
+storage:
+  size: 1Gi
+
 startupProbe:
   failureThreshold: 120
 

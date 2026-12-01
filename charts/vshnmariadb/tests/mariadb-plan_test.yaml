@@ -5,7 +5,7 @@ tests:
   # Global defaults
   - it: uses global defaults
     set:
-      plan: xsmall
+      plan: standard-1
     asserts:
       - equal:
           path: spec.replicas
@@ -19,7 +19,7 @@ tests:
           value: 1
   - it: defaults galera enabled to false
     set:
-      plan: xsmall
+      plan: standard-1
     asserts:
       - equal:
           path: spec.galera.enabled
@@ -30,47 +30,47 @@ tests:
       plan: dev
     asserts:
       - equal:
-          path: spec.storage.size
-          value: 1Gi
-  - it: renders xsmall plan
+          path: spec.resources.requests.memory
+          value: 128Mi
+  - it: renders standard-1 plan
     set:
-      plan: xsmall
+      plan: standard-1
     asserts:
       - equal:
-          path: spec.storage.size
-          value: 10Gi
-  - it: renders small plan
+          path: spec.resources.limits.memory
+          value: 2Gi
+  - it: renders standard-2 plan
     set:
-      plan: small
+      plan: standard-2
     asserts:
       - equal:
-          path: spec.storage.size
-          value: 20Gi
-  - it: renders medium plan
+          path: spec.resources.limits.memory
+          value: 2500Mi
+  - it: renders standard-4 plan
     set:
-      plan: medium
+      plan: standard-4
     asserts:
       - equal:
-          path: spec.storage.size
-          value: 40Gi
-  - it: renders large plan
+          path: spec.resources.limits.memory
+          value: 4Gi
+  - it: renders standard-8 plan
     set:
-      plan: large
+      plan: standard-8
     asserts:
       - equal:
-          path: spec.storage.size
-          value: 80Gi
-  - it: renders xlarge plan
+          path: spec.resources.limits.memory
+          value: 8Gi
+  - it: renders standard-24 plan
     set:
-      plan: xlarge
+      plan: standard-24 
     asserts:
       - equal:
-          path: spec.storage.size
-          value: 240Gi
+          path: spec.resources.limits.memory
+          value: 24Gi
 
   - it: recursively merges resources
     set:
-      plan: xsmall
+      plan: standard-1
       resources:
         requests:
           memory: 2Gi
@@ -91,19 +91,14 @@ tests:
           value: 2Gi
   - it: retains nested fields from values
     set:
-      plan: xsmall
-      storage:
-        customField: custom-value
+      plan: standard-1
       resources:
-        extra:
-          enabled: true
+        limits:
+          cpu: 10000000Mi
     asserts:
       - equal:
-          path: spec.storage.customField
-          value: custom-value
-      - equal:
-          path: spec.resources.extra.enabled
-          value: true
+          path: spec.resources.limits.cpu
+          value: 10000000Mi 
 
   - it: only renders fields which exist in plan
     set:
@@ -116,7 +111,7 @@ tests:
 
   - it: preserves explicit false
     set:
-      plan: xsmall
+      plan: standard-1
       galera:
         enabled: false
     asserts:
@@ -134,7 +129,7 @@ tests:
 
   - it: renders provider options with dot notation
     set:
-      plan: xsmall
+      plan: standard-1
       galera:
         enabled: true
     asserts:
@@ -148,7 +143,7 @@ tests:
             gcs.fc_single_primary: "yes"
   - it: merges provider options without losing plan values
     set:
-      plan: xsmall
+      plan: standard-1
       galera:
         enabled: true
         providerOptions:
@@ -167,7 +162,7 @@ tests:
 
   - it: enables galera when set in values 
     set:
-      plan: xsmall
+      plan: standard-1
       galera:
         enabled: true
     asserts:
@@ -176,7 +171,7 @@ tests:
           value: true
   - it: removes other galera settings when disabled
     set:
-      plan: xsmall
+      plan: standard-1
       galera:
         enabled: false
         providerOptions:
@@ -190,14 +185,14 @@ tests:
 
   - it: uses plan myCnf when user does not override it
     set:
-      plan: xsmall
+      plan: standard-1
     asserts:
       - matchRegex:
           path: spec.myCnf
           pattern: "innodb-buffer-pool-size=300M"
   - it: merges user myCnf settings with plan settings
     set:
-      plan: xsmall
+      plan: standard-1
       myCnf: |-
         [mariadb]
           innodb-buffer-pool-size=500M
@@ -214,7 +209,7 @@ tests:
           pattern: "max-connections=500"
   - it: myCnf with empty string from values clears configuration
     set:
-      plan: xsmall
+      plan: standard-1
       myCnf: ""
     asserts:
       - equal:
@@ -228,8 +223,6 @@ tests:
       - notExists:
           path: spec.resources
       - notExists:
-          path: spec.storage
-      - notExists:
           path: spec.galera
       - notExists:
           path: spec.myCnf
@@ -242,15 +235,13 @@ tests:
       - notExists:
           path: spec.resources
       - notExists:
-          path: spec.storage
-      - notExists:
           path: spec.galera
       - notExists:
           path: spec.myCnf
 
   - it: preserves MariaDB configuration not set touched by helper
     set:
-      plan: xsmall
+      plan: standard-1
       image: mariadb:11.4
       metrics:
         enabled: true

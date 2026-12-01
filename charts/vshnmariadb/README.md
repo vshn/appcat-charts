@@ -1,6 +1,6 @@
 # vshnmariadb
 
-![Version: 0.0.15](https://img.shields.io/badge/Version-0.0.15-informational?style=flat-square) ![AppVersion: 0.0.15](https://img.shields.io/badge/AppVersion-0.0.15-informational?style=flat-square)
+![Version: 1.0.0](https://img.shields.io/badge/Version-1.0.0-informational?style=flat-square) ![AppVersion: 11.8.8](https://img.shields.io/badge/AppVersion-11.8.8-informational?style=flat-square)
 
 A Helm chart for MariaDB instances using the mariadb-operator
 
@@ -23,6 +23,22 @@ This helm chart is used to deploy mariadb instances using the [mariadb-operator]
 ## Configuration
 
 The following table lists the configurable parameters chart. For default values and examples, consult `values.yaml`.
+
+### Plan
+
+Sizing configuration is abstracted to a simple value which can be set via .Values.plan.
+This is done via helper functions in ./templates/_helpers.tpl.
+The values for the plans can be found in ./plans.yaml, if a different set of plans is needed more can be added.
+By default the plans.yaml is used, alternative plan files can be used by setting planFile.
+The merging between fields set in plan values and values values adheres to the following:
+
+* User values override plan values, preserving unspecified nested settings.
+* Galera settings are set to false by default.
+
+| Parameter               | Description                                                  | Default
+|---                      | ---                                                          | ---
+| `plan`                  | String value representing the plan size                      |
+| `planFile`              | Name of yaml file in root of Chart containing the plan sizes | plans.yaml
 
 ### Generic parameters
 | Parameter               | Description                                               | Default

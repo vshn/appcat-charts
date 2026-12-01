@@ -1,0 +1,273 @@
+suite: MariaDB plan merge
+templates:
+  - templates/mariadb.yaml
+tests:
+  # Global defaults
+  - it: uses global defaults
+    set:
+      plan: standard-1
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 3
+  - it: allows plan to override global defaults
+    set:
+      plan: dev
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+  - it: defaults galera enabled to false
+    set:
+      plan: standard-1
+    asserts:
+      - equal:
+          path: spec.galera.enabled
+          value: false
+
+  - it: renders dev plan
+    set:
+      plan: dev
+    asserts:
+      - equal:
+          path: spec.resources.requests.memory
+          value: 128Mi
+  - it: renders standard-1 plan
+    set:
+      plan: standard-1
+    asserts:
+      - equal:
+          path: spec.resources.limits.memory
+          value: 2Gi
+  - it: renders standard-2 plan
+    set:
+      plan: standard-2
+    asserts:
+      - equal:
+          path: spec.resources.limits.memory
+          value: 2500Mi
+  - it: renders standard-4 plan
+    set:
+      plan: standard-4
+    asserts:
+      - equal:
+          path: spec.resources.limits.memory
+          value: 4Gi
+  - it: renders standard-8 plan
+    set:
+      plan: standard-8
+    asserts:
+      - equal:
+          path: spec.resources.limits.memory
+          value: 8Gi
+  - it: renders standard-24 plan
+    set:
+      plan: standard-24 
+    asserts:
+      - equal:
+          path: spec.resources.limits.memory
+          value: 24Gi
+
+  - it: recursively merges resources
+    set:
+      plan: standard-1
+      resources:
+        requests:
+          memory: 2Gi
+        limits:
+          cpu: 2000m
+    asserts:
+      - equal:
+          path: spec.resources.requests.cpu
+          value: 250m
+      - equal:
+          path: spec.resources.requests.memory
+          value: 2Gi
+      - equal:
+          path: spec.resources.limits.cpu
+          value: 2000m
+      - equal:
+          path: spec.resources.limits.memory
+          value: 2Gi
+  - it: retains nested fields from values
+    set:
+      plan: standard-1
+      resources:
+        limits:
+          cpu: 10000000Mi
+    asserts:
+      - equal:
+          path: spec.resources.limits.cpu
+          value: 10000000Mi 
+
+  - it: only renders fields which exist in plan
+    set:
+      plan: dev
+      extraConfig:
+        enabled: true
+    asserts:
+      - notExists:
+          path: spec.extraConfig
+
+  - it: preserves explicit false
+    set:
+      plan: standard-1
+      galera:
+        enabled: false
+    asserts:
+      - equal:
+          path: spec.galera.enabled
+          value: false
+  - it: preserves explicit zero
+    set:
+      plan: dev
+      replicas: 0
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 0
+
+  - it: renders provider options with dot notation
+    set:
+      plan: standard-1
+      galera:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.galera.providerOptions
+          value:
+            repl.max_ws_size: "134217728"
+            gcache.size: 512M
+            gcs.fc_limit: "8"
+            cert.log_conflicts: "yes"
+            gcs.fc_single_primary: "yes"
+  - it: merges provider options without losing plan values
+    set:
+      plan: standard-1
+      galera:
+        enabled: true
+        providerOptions:
+          gcache.size: 1G
+          custom.option: custom-value
+    asserts:
+      - equal:
+          path: spec.galera.providerOptions
+          value:
+            repl.max_ws_size: "134217728"
+            gcache.size: 1G
+            gcs.fc_limit: "8"
+            cert.log_conflicts: "yes"
+            gcs.fc_single_primary: "yes"
+            custom.option: custom-value
+
+  - it: enables galera when set in values 
+    set:
+      plan: standard-1
+      galera:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.galera.enabled
+          value: true
+  - it: removes other galera settings when disabled
+    set:
+      plan: standard-1
+      galera:
+        enabled: false
+        providerOptions:
+          gcache.size: 2G
+    asserts:
+      - equal:
+          path: spec.galera.enabled
+          value: false
+      - notExists:
+          path: spec.galera.providerOptions
+
+  - it: uses plan myCnf when user does not override it
+    set:
+      plan: standard-1
+    asserts:
+      - matchRegex:
+          path: spec.myCnf
+          pattern: "innodb-buffer-pool-size=300M"
+  - it: merges user myCnf settings with plan settings
+    set:
+      plan: standard-1
+      myCnf: |-
+        [mariadb]
+          innodb-buffer-pool-size=500M
+          max-connections=500
+    asserts:
+      - matchRegex:
+          path: spec.myCnf
+          pattern: "innodb-buffer-pool-size=500M"
+      - matchRegex:
+          path: spec.myCnf
+          pattern: "key-buffer-size=64K"
+      - matchRegex:
+          path: spec.myCnf
+          pattern: "max-connections=500"
+  - it: myCnf with empty string from values clears configuration
+    set:
+      plan: standard-1
+      myCnf: ""
+    asserts:
+      - equal:
+          path: spec.myCnf
+          value: ""
+
+  - it: renders no plan-specific fields without a selected plan
+    asserts:
+      - notExists:
+          path: spec.replicas
+      - notExists:
+          path: spec.resources
+      - notExists:
+          path: spec.galera
+      - notExists:
+          path: spec.myCnf
+  - it: renders no plan-specific fields for an invalid plan
+    set:
+      plan: nonexistent
+    asserts:
+      - notExists:
+          path: spec.replicas
+      - notExists:
+          path: spec.resources
+      - notExists:
+          path: spec.galera
+      - notExists:
+          path: spec.myCnf
+
+  - it: preserves MariaDB configuration not set touched by helper
+    set:
+      plan: standard-1
+      image: mariadb:11.4
+      metrics:
+        enabled: true
+        exporter:
+          image: prom/mysqld-exporter:latest
+      tls:
+        enabled: true
+        required: true
+      updateStrategy:
+        autoUpdateDataPlane: true
+    asserts:
+      - equal:
+          path: spec.image
+          value: mariadb:11.4
+      - equal:
+          path: spec.metrics.enabled
+          value: true
+      - equal:
+          path: spec.metrics.exporter.image
+          value: prom/mysqld-exporter:latest
+      - equal:
+          path: spec.tls.enabled
+          value: true
+      - equal:
+          path: spec.tls.required
+          value: true
+      - equal:
+          path: spec.updateStrategy.autoUpdateDataPlane
+          value: true

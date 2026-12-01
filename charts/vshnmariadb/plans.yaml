@@ -1,0 +1,116 @@
+defaults:
+  replicas: 3
+  galera:
+    config:
+      reuseStorageVolume: true
+    providerOptions:
+      "gcs.fc_single_primary": "yes"
+      "cert.log_conflicts": "yes"
+    recovery:
+      podSyncTimeout: 30m
+      clusterBootstrapTimeout: 30m
+
+plans:
+  dev:
+    replicas: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+
+  standard-1:
+    resources:
+      limits:
+        memory: 2Gi
+      requests:
+        cpu: 250m
+        memory: 1500Mi
+    galera:
+      providerOptions:
+        "repl.max_ws_size": "134217728"
+        "gcache.size": 512M
+        "gcs.fc_limit": "8"
+    myCnf: |-
+      [mariadb]
+        innodb-buffer-pool-size=300M
+        key-buffer-size=64K
+        max-allowed-packet=128M
+        max-heap-table-size=1M
+
+  standard-2:
+    resources:
+      limits:
+        memory: 2500Mi
+      requests:
+        cpu: 250m
+        memory: 1875Mi
+    galera:
+      providerOptions:
+       "repl.max_ws_size": "268435456"
+       "gcache.size": 512M
+       "gcs.fc_limit": "16"
+    myCnf: |-
+      [mariadb]
+        innodb-buffer-pool-size=1000M
+        key-buffer-size=64K
+        max-allowed-packet=256M
+        max-heap-table-size=2M
+
+  standard-4:
+    resources:
+      limits:
+        memory: 4Gi
+      requests:
+        cpu: 500m
+        memory: 3Gi
+    galera:
+      providerOptions:
+        "repl.max_ws_size": "536870912"
+        "gcache.size": 512M
+        "gcs.fc_limit": "32"
+    myCnf: |-
+      [mariadb]
+        innodb-buffer-pool-size=2400M
+        key-buffer-size=64K
+        max-allowed-packet=256M
+        max-heap-table-size=2M
+
+  standard-8:
+    resources:
+      limits:
+        memory: 8Gi
+      requests:
+        cpu: 1000m
+        memory: 6Gi
+    galera:
+      providerOptions:
+        "repl.max_ws_size": "1073741824"
+        "gcache.size": 1G
+        "gcs.fc_limit": "64"
+    myCnf: |-
+      [mariadb]
+        innodb-buffer-pool-size=4800M
+        key-buffer-size=64K
+        max-allowed-packet=256M
+        max-heap-table-size=2M
+
+  standard-24:
+    resources:
+      limits:
+        memory: 24Gi
+      requests:
+        cpu: 2000m
+        memory: 18Gi
+    galera:
+      providerOptions:
+        "repl.max_ws_size": "2147483647"
+        "gcache.size": 3G
+        "gcs.fc_limit": "192"
+    myCnf: |-
+      [mariadb]
+        innodb-buffer-pool-size=14400M
+        key-buffer-size=64K
+        max-allowed-packet=256M
+        max-heap-table-size=2M
+        thread-pool-size=8
+        max-connections=2000

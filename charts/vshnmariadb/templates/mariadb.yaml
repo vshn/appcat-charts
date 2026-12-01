@@ -8,19 +8,20 @@ metadata:
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/managed-by: {{ .Release.Service }}
 spec:
-  {{ if .Values.rootPasswordSecretKeyRef}}
+  {{- $merged := include "mariadb.planMerge" (dict "root" .) -}}
+  {{- if $merged -}}
+  {{- $merged | trimSuffix "\n" | nindent 2 }}
+  {{- end }}
+  {{- if .Values.rootPasswordSecretKeyRef }}
+  storage:
+    size: {{ .Values.storage.size }}
   rootPasswordSecretKeyRef: {{ .Values.rootPasswordSecretKeyRef | toYaml | nindent 4 }}
-  {{- else -}}
+  {{- else }}
   rootPasswordSecretKeyRef:
     key: root-password
     name: {{ include "mariadb.fullname" . }}
   {{- end }}
   image: {{ .Values.image }}
-  replicas: {{ .Values.replicas }}
-  myCnf: {{- .Values.myCnf | toYaml | nindent 4 }}
-  {{- with .Values.resources }}
-  resources: {{ . | toYaml | nindent 4 }}
-  {{- end }}
   {{- with .Values.startupProbe }}
   startupProbe: {{ . | toYaml | nindent 4 }}
   {{- end }}
@@ -34,29 +35,6 @@ spec:
     enabled: {{ .Values.metrics.enabled }}
     exporter:
       image: {{ .Values.metrics.exporter.image }}
-  galera:
-    enabled: {{ .Values.galera.enabled }}
-    {{ if .Values.galera.agent.basicAuth.enabled }}
-    agent:
-      kubernetesAuth:
-        enabled: false
-      basicAuth:
-        enabled: true
-        passwordSecretKeyRef:
-          key: "password"
-          name: "galera-basic-auth"
-          generate: true
-    {{- end  }}
-    config:
-      reuseStorageVolume: {{ .Values.galera.config.reuseStorageVolume }}
-    {{- with .Values.galera.providerOptions }}
-    providerOptions: {{ . | toYaml | nindent 6 }}
-    {{- end }}
-    recovery:
-      podSyncTimeout: {{ .Values.galera.recovery.podSyncTimeout }}
-      clusterBootstrapTimeout: {{ .Values.galera.recovery.clusterBootstrapTimeout }}
-  storage:
-    size: {{ .Values.storage.size }}
   {{- with .Values.affinity }}
   affinity: {{ . | toYaml | nindent 4 }}
   {{- end }}

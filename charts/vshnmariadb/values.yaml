@@ -1,23 +1,10 @@
-replicas: 3
-myCfn: nil
 rootPassword: ""
-rootPasswordSecretKeyRef: {}
-image: nil
+rootPasswordSecretKeyRef: ""
+image: ""
+plan: ""
 
 storage:
   size: 1Gi
-resources: {}
-
-galera:
-  enabled: true
-  config:
-    reuseStorageVolume: true
-  providerOptions:
-    "gcs.fc_single_primary": "yes"
-    "cert.log_conflicts": "yes"
-  recovery:
-    podSyncTimeout: 30m
-    clusterBootstrapTimeout: 30m
 
 startupProbe:
   failureThreshold: 120

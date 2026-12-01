@@ -12,6 +12,22 @@ This helm chart is used to deploy mariadb instances using the [mariadb-operator]
 
 The following table lists the configurable parameters chart. For default values and examples, consult `values.yaml`.
 
+### Plan
+
+Sizing configuration is abstracted to a simple value which can be set via .Values.plan.
+This is done via helper functions in ./templates/_helpers.tpl.
+The values for the plans can be found in ./plans.yaml, if a different set of plans is needed more can be added.
+By default the plans.yaml is used, alternative plan files can be used by setting planFile.
+The merging between fields set in plan values and values values adheres to the following:
+
+* User values override plan values, preserving unspecified nested settings.
+* Galera settings are set to false by default.
+
+| Parameter               | Description                                                  | Default
+|---                      | ---                                                          | ---
+| `plan`                  | String value representing the plan size                      | 
+| `planFile`              | Name of yaml file in root of Chart containing the plan sizes | plans.yaml
+
 ### Generic parameters
 | Parameter               | Description                                               | Default
 |---                      | ---                                                       | ---

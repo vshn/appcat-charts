@@ -41,9 +41,9 @@ spec:
     {{- with .Values.galera.providerOptions }}
     providerOptions: {{ . | toYaml | nindent 6 }}
     {{- end }}
-    recovery:
-      podSyncTimeout: {{ .Values.galera.recovery.podSyncTimeout }}
-      clusterBootstrapTimeout: {{ .Values.galera.recovery.clusterBootstrapTimeout }}
+    {{- with .Values.galera.recovery }}
+    recovery: {{ . | toYaml | nindent 6 }}
+    {{- end }}
   storage:
     size: {{ .Values.storage.size }}
   {{- with .Values.affinity }}

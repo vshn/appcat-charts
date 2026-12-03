@@ -204,6 +204,18 @@ entries:
     version: 0.0.1
   vshnmariadb:
   - apiVersion: v1
+    appVersion: 0.0.16
+    created: "2026-12-03T10:34:20.50966316Z"
+    description: A Helm chart for MariaDB instances using the mariadb-operator
+    digest: 121201c103ba43b5ee1a29933fc8a75f5af28c5663cc98d9630f48204db33286
+    maintainers:
+    - email: info@vshn.ch
+      name: Schedar Team
+    name: vshnmariadb
+    urls:
+    - https://github.com/vshn/appcat-charts/releases/download/vshnmariadb-0.0.16/vshnmariadb-0.0.16.tgz
+    version: 0.0.16
+  - apiVersion: v1
     appVersion: 0.0.15
     created: "2026-08-25T13:48:46.013035408Z"
     description: A Helm chart for MariaDB instances using the mariadb-operator
@@ -488,4 +500,4 @@ entries:
     urls:
     - https://github.com/vshn/appcat-charts/releases/download/vshnpostgresql-0.5.0/vshnpostgresql-0.5.0.tgz
     version: 0.5.0
-generated: "2026-11-06T07:18:30.400880757Z"
+generated: "2026-12-03T10:34:20.509871984Z"
